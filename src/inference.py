@@ -1,8 +1,11 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from presidio_anonymizer import AnonymizerEngine
 
 from transformers import pipeline
+
+from src.pii import build_analyzer
 
 MODEL_ID = "StanfordAIMI/stanford-deidentifier-base"
 
@@ -14,6 +17,13 @@ async def lifespan(app: FastAPI)-> pipeline:
         model=MODEL_ID,
         aggregation_strategy="simple"
     )
+    # General-purpose PII (Presidio + spaCy)
+    app.state.pii_analyzer = build_analyzer()
+    app.state.pii_anonymizer = AnonymizerEngine()
     yield
 
     del app.state.standford_ner
+    del app.state.pii_analyzer
+    del app.state.pii_anonymizer
+    
+    
