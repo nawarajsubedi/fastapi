@@ -9,3 +9,15 @@ class Item(BaseModel):
     
 class DeidentifyModel(BaseModel):
     text: str
+
+
+class PiiEntity(BaseModel):
+    type: str
+    start: int  # position in the original text
+    end: int
+    score: float
+
+
+class PiiDeidentifyResponse(BaseModel):
+    text: str  # original text with each value replaced by <TYPE>
+    entities: list[PiiEntity]

@@ -1,7 +1,8 @@
 from fastapi import FastAPI, Request
 from transformers import pipeline
 from src.inference import lifespan
-from src.models import DeidentifyModel, Item
+from src.models import DeidentifyModel, Item, PiiDeidentifyResponse, PiiEntity
+from src.pii import deidentify
 
 
 app = FastAPI(title="De-identification API", lifespan=lifespan)
@@ -44,3 +45,16 @@ def de_identify_item(deidentify_item: DeidentifyModel, request: Request):
         print(f"item: {item}")
 
     return {"entities": loop_results}
+
+
+@app.post("/pii/deidentify", response_model=PiiDeidentifyResponse)
+def deidentify_pii(body: DeidentifyModel, request: Request):
+    text, results = deidentify(
+        request.app.state.pii_analyzer, request.app.state.pii_anonymizer, body.text
+    )
+    entities = [
+        PiiEntity(type=r.entity_type, start=r.start, end=r.end, score=r.score)
+        for r in results
+    ]
+    return PiiDeidentifyResponse(text=text, entities=entities)
+    
