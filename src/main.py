@@ -1,8 +1,10 @@
-from fastapi import FastAPI
-from src.models import Item
+from fastapi import FastAPI, Request
+from transformers import pipeline
+from src.inference import lifespan
+from src.models import DeidentifyModel, Item
 
 
-app = FastAPI()
+app = FastAPI(title="De-identification API", lifespan=lifespan)
 
 
 @app.get("/health")
@@ -29,3 +31,16 @@ def update_item(item_id: int, item: Item):
     # Update to db
     print(f"reading item in put request: {item}")
     return {"response": "Ok", "action": "update", "item": item}     
+
+@app.post("/deidentify")
+def de_identify_item(deidentify_item: DeidentifyModel, request: Request):
+    ner: pipeline = request.app.state.standford_ner 
+    results = ner(deidentify_item.text, stride=64)
+    
+    loop_results = [{**r, "score": float(r["score"])} for r in results]
+
+    print("-----------------Printing results-----------------------------")
+    for item in loop_results:
+        print(f"item: {item}")
+
+    return {"entities": loop_results}

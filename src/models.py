@@ -6,3 +6,6 @@ class Item(BaseModel):
     name: str
     price: float
     remark: str   
+    
+class DeidentifyModel(BaseModel):
+    text: str
