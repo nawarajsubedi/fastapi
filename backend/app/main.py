@@ -1,8 +1,8 @@
 from fastapi import FastAPI, Request
 from transformers import pipeline
-from src.inference import lifespan
-from src.models import DeidentifyModel, Item, PiiDeidentifyResponse, PiiEntity
-from src.pii import deidentify
+from app.inference import lifespan
+from app.models import DeidentifyModel, Item, PiiDeidentifyResponse, PiiEntity
+from app.pii import deidentify
 
 
 app = FastAPI(title="De-identification API", lifespan=lifespan)

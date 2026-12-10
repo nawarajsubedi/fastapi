@@ -5,7 +5,7 @@ from presidio_anonymizer import AnonymizerEngine
 
 from transformers import pipeline
 
-from src.pii import build_analyzer
+from app.pii import build_analyzer
 
 MODEL_ID = "StanfordAIMI/stanford-deidentifier-base"
 
